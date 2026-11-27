@@ -1,0 +1,62 @@
+/* Gold burst reveal: charge, flip, forward leap, then readable resting pose. */
+.reveal-dialog .reveal-copy h2{display:none;}
+.reveal-heading{position:absolute;left:12px;right:12px;margin:0;text-align:center;color:#f3d890;font-size:12px;letter-spacing:.23em;z-index:5;pointer-events:none;animation:goldWords 6.4s ease both;}
+@media(prefers-reduced-motion:reduce){.reveal-heading{animation:none;}}
+.reveal-dialog .reveal-heading{font-size:clamp(20px,4.8vw,26px);letter-spacing:.14em;line-height:1.3;}
+.reveal-collect small:empty{display:none;}
+.reveal-collect{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;z-index:10;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.reveal-collect button{border:1px solid #ffe0a3;border-radius:24px;background:linear-gradient(120deg,#f6dda4,#c69c52);color:#2a1b0b;padding:10px 24px;font:600 14px 'Noto Serif TC',serif;cursor:pointer;box-shadow:0 4px 18px #0006;}
+.reveal-dialog .reveal-collect{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease;}
+.reveal-dialog.reveal-interaction-ready .reveal-collect{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);}
+@media(prefers-reduced-motion:reduce){.reveal-dialog .reveal-collect{transition:none;}}
+.reveal-collect button:focus-visible{outline:2px solid #fff3d0;outline-offset:4px;}
+.reveal-collect small{font-size:10px;color:#cdbb98;}
+.reveal-dialog:not(.photo-reveal) .reveal-copy{bottom:94px;}
+.reveal-dialog:not(.photo-reveal) .reveal-card{max-width:calc((100dvh - 370px)/1.65);}
+.photo-reveal .reveal-collect{bottom:112px;}
+.photo-reveal .reveal-card{max-width:calc((100dvh - 330px)*.716);}
+.reveal-card{touch-action:none;cursor:grab;--shine-x:50%;--shine-y:50%;}
+.reveal-card:active{cursor:grabbing;}
+.reveal-dialog:not(.reveal-interaction-ready) .reveal-card{cursor:default;}
+.reveal-dialog:not(.reveal-interaction-ready) .reveal-foil,.reveal-dialog:not(.reveal-interaction-ready) .reveal-glare{opacity:0;}
+.reveal-dialog .card-viewer-tools button:disabled{opacity:.45;cursor:default;}
+.reveal-dialog.interactive-reveal .reveal-card{animation:none;transform:translateY(-24px) perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.06);}
+.reveal-dialog.interactive-reveal .reveal-card .card-inner{animation:none;transform:rotateY(180deg);}
+.reveal-dialog.interactive-reveal .reveal-copy{animation:none;opacity:1;transform:none;}
+.reveal-foil,.reveal-glare{position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:4;}
+.reveal-foil{background:repeating-linear-gradient(115deg,#9aefff22 0%,#b7a2ff44 12%,#ffb6e544 24%,#ffe3a455 36%,#b1ffd844 48%,#9aefff22 60%),repeating-linear-gradient(45deg,#fff3 0 1px,transparent 1px 5px);background-size:280% 280%,100% 100%;background-position:var(--shine-x) var(--shine-y),center;mix-blend-mode:screen;opacity:.4;}
+.reveal-glare{background:radial-gradient(ellipse at var(--shine-x) var(--shine-y),#fff8 0%,#fff2 18%,transparent 55%);mix-blend-mode:screen;opacity:.45;}
+.interactive-reveal .reveal-foil{opacity:.65;}
+.reveal-card:focus-visible{outline:2px solid #ffe5a0;outline-offset:6px;}
+.reveal-dialog{--burst-gold:#ffd784;}
+.reveal-scene{background:radial-gradient(ellipse at 50% 43%,#43274955,transparent 65%);}
+.reveal-dialog .reveal-rays{background:repeating-conic-gradient(from 6deg,transparent 0deg 7deg,#ffcd6333 8deg,#ffeac899 9deg,transparent 11deg 18deg);animation:grandRays 6.4s ease-out both;}
+.reveal-dialog .reveal-halo{width:min(130vw,850px);background:radial-gradient(circle,#fff2c4ee,#ffca6e88 24%,#b06a3822 48%,transparent 68%);animation:grandHalo 6.4s ease-out both;}
+.reveal-dialog .reveal-card{animation:goldArrival 6.4s cubic-bezier(.2,.75,.2,1) both;}
+.reveal-dialog:not(.photo-reveal) .reveal-card{width:min(72vw,300px,calc((100dvh - 280px)/1.65));}
+.reveal-dialog .reveal-card .card-inner{animation:goldFlip 6.4s cubic-bezier(.2,.75,.2,1) both;}
+.reveal-dialog .reveal-card .card-face{box-shadow:0 0 5px #fff2c9,0 0 22px #ffcf78bb,0 0 65px #ffbc4466,0 25px 45px #0009;}
+.reveal-dialog .reveal-ring{animation:goldShock 1.7s 1.45s ease-out both;}
+.reveal-dialog .reveal-flare{animation-delay:1.5s;z-index:2;}
+.reveal-dialog .reveal-copy{animation:goldWords 6.4s ease both;}
+.reveal-dialog .reveal-copy h2{font-size:clamp(28px,6vw,42px);color:#ffe5a9;}
+.gold-orbits{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden;animation:orbitAppear 6.4s ease both;}
+.gold-orbits svg{position:absolute;width:min(115vw,760px);height:78%;left:50%;top:3%;transform:translateX(-50%);overflow:visible;filter:drop-shadow(0 0 5px #ffd36e);}
+.gold-orbits .orbit-trail{fill:none;stroke:url(#orbitGold);stroke-width:1.4;stroke-dasharray:180 55 4 10;animation:orbitFlow 5s linear infinite;}
+.gold-orbits .orbit-dust{fill:none;stroke:#ffe7ac;stroke-width:4;stroke-linecap:round;stroke-dasharray:.2 13;opacity:.65;animation:orbitFlow 11s linear infinite reverse;}
+.gold-glint{position:absolute;width:26px;height:26px;background:#fff5d3;clip-path:polygon(50% 0,56% 43%,100% 50%,56% 57%,50% 100%,44% 57%,0 50%,44% 43%);filter:drop-shadow(0 0 8px #ffc759);animation:goldTwinkle 2.6s var(--twinkle-delay) ease-in-out infinite;}
+.reveal-dialog .reveal-particles{z-index:2;}
+.reveal-dialog .reveal-particles i:nth-child(3n){height:2px;width:25px;clip-path:none;background:linear-gradient(90deg,transparent,#fff4c4);}
+@keyframes goldArrival{0%{opacity:0;transform:translateY(80px) translateZ(-350px) rotateZ(-12deg) scale(.55)}18%{opacity:1;transform:translateY(-24px) translateZ(-90px) rotateZ(-5deg) scale(.9)}24%{transform:translateY(-24px) translateZ(-130px) rotateZ(-7deg) scale(.86)}38%{transform:translateY(-35px) translateZ(100px) rotateZ(7deg) scale(1.12)}55%{transform:translateY(-28px) translateZ(0) rotateZ(-5deg) scale(1.1)}78%,100%{opacity:1;transform:translateY(-24px) translateZ(0) rotateZ(0) scale(1.06)}}
+@keyframes goldFlip{0%,23%{transform:rotateY(0)}42%{transform:rotateY(194deg)}60%,100%{transform:rotateY(180deg)}}
+@keyframes grandRays{0%,22%{opacity:0;transform:rotate(-20deg) scale(.35)}33%{opacity:1;transform:rotate(-8deg) scale(1)}62%{opacity:.85}100%{opacity:.28;transform:rotate(18deg) scale(1.1)}}
+@keyframes grandHalo{0%,20%{opacity:0;transform:scale(.35)}31%{opacity:1;transform:scale(1.3)}55%{opacity:.65}100%{opacity:.24;transform:scale(1)}}
+@keyframes goldShock{0%{opacity:0;transform:scale(.2)}12%{opacity:1}100%{opacity:0;transform:scale(4)}}
+@keyframes goldWords{0%,38%{opacity:0;transform:translateY(18px)}55%,100%{opacity:1;transform:translateY(0)}}
+@keyframes orbitAppear{0%,25%{opacity:0}38%,65%{opacity:1}100%{opacity:.55}}
+@keyframes orbitFlow{to{stroke-dashoffset:-650}}
+@keyframes goldTwinkle{0%,100%{opacity:.2;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.viewer-ready .gold-orbits{opacity:.25;}
+.reveal-dialog.viewer-ready .reveal-card,.reveal-dialog.viewer-ready .reveal-card .card-inner,.reveal-dialog.viewer-ready .reveal-copy{animation:none;}
+.reveal-dialog.viewer-ready .reveal-card .card-inner{transform:rotateY(180deg);}
+@media(prefers-reduced-motion:reduce){.gold-orbits,.reveal-dialog .reveal-rays,.reveal-dialog .reveal-ring{display:none}.reveal-dialog .reveal-card{animation:none;transform:translateY(-24px)}.reveal-dialog .reveal-card .card-inner{animation:none;transform:rotateY(180deg)}.reveal-dialog .reveal-halo{animation:none;opacity:.2}.reveal-dialog .reveal-copy{animation:none;opacity:1}}

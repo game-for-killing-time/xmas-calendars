@@ -1,0 +1,10 @@
+# Local and sensitive files
+.env
+.env.*
+!.env.example
+*.log
+node_modules/
+.DS_Store
+Thumbs.db
+# Accidentally downloaded sign-in page
+/work/correct-card-image

@@ -1,0 +1,25 @@
+/* Approved classic photo card: square, full bleed, gold date and right credit. */
+.photo-front{--clip:inset(0);--pointer-x:50%;--pointer-y:50%;--pointer-from-left:.5;--pointer-from-top:.5;--pointer-from-center:0;--card-opacity:.48;--cosmosbg:center center;isolation:isolate}
+.photo-front,.photo-reveal .photo-front,.viewer-ready.photo-reveal .reveal-card .photo-front{padding:0;border:0;border-radius:0;background:#10100f;overflow:hidden;box-shadow:1px 2px 2px #0006,0 20px 42px #0008}
+.photo-front:after,.photo-reveal .photo-front:after{display:none}
+.photo-front .art,.photo-reveal .photo-front .art{position:absolute;inset:0;margin:0;border-radius:0;width:100%;height:100%}
+.photo-front .art img,.photo-reveal .photo-front .art img{object-fit:cover;object-position:center}
+.photo-reveal .reveal-card{aspect-ratio:1366/2048;width:min(78vw,340px,calc((100dvh - 210px)*.667))}
+.photo-reveal .card-inner,.photo-reveal .card-face,.photo-reveal .story-face,.photo-reveal .reveal-card:focus-visible{border-radius:0}
+.photo-front .photo-card-heading,.photo-reveal .photo-card-heading{position:absolute;inset:5% auto auto 6%;padding:0;border:0;background:none;z-index:5;text-align:center;text-shadow:none}
+.photo-front .photo-card-heading strong,.photo-reveal .photo-card-heading strong{display:block;padding:0;font-family:'Bodoni MT',Didot,Georgia,serif;font-size:clamp(40px,10vw,58px);font-weight:400;line-height:.95;letter-spacing:-.065em;color:#e5c17a;background:linear-gradient(#fff0bd 8%,#b38642 42%,#f7dea3 55%,#a37532 84%,#ecd19c);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 2px 0 #523819) drop-shadow(0 3px 2px #0009)}
+.photo-front .photo-card-heading span,.photo-reveal .photo-card-heading span{position:static;display:block;margin-top:7px;font:12px Georgia,serif;letter-spacing:1px;color:#d7b56c}
+.photo-front .card-caption,.photo-reveal .photo-front .card-caption{position:absolute;bottom:0;left:0;right:0;padding:22px 6% 5%;border:0;background:linear-gradient(transparent,#05080d99);z-index:5;text-align:right}
+.photo-front .card-caption .name,.photo-front .card-caption .sub,.photo-front .card-caption:after{display:none}
+.photo-front .photo-credit,.photo-reveal .photo-credit{margin:0;font:12px 'Noto Serif TC',serif;letter-spacing:.12em;color:#e6c88a;text-shadow:0 1px 2px #000}
+.photo-front .holo{display:none}
+.photo-front .card__shine,.photo-front .card__glare,.photo-front .card__shine:before,.photo-front .card__shine:after,.photo-front .card__glare:after{position:absolute;inset:0;pointer-events:none;border-radius:0}
+.photo-front .card__shine{display:grid;overflow:hidden;z-index:3;opacity:var(--card-opacity);mask-image:radial-gradient(ellipse at 52% 35%,#0005 0%,#0009 25%,#000 65%)}
+.photo-front .card__shine:before,.photo-front .card__shine:after{grid-area:1/1}
+.photo-front .card__glare{z-index:4;overflow:hidden}
+.photo-reveal.foil-off .card__shine,.photo-reveal.foil-off .card__glare{display:none}
+@media(max-width:480px){.photo-reveal .reveal-card{width:min(78vw,340px,calc((100dvh - 210px)*.667))}}
+
+/* Translucent viewer keeps the original calendar visible behind the photo. */
+.photo-reveal::backdrop{background:rgba(3,6,15,.48);backdrop-filter:blur(2px)}
+

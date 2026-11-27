@@ -1,0 +1,15 @@
+{
+  "template": "B",
+  "palette": "electric",
+  "title": "霓虹下的小冒險",
+  "photographer": "攝影師姓名",
+  "photographerIsPlaceholder": true,
+  "photo": "assets/cards/2026/25.png",
+  "number": "025/025",
+  "date": "2026.12.25",
+  "series": "2026 聖誕收藏",
+  "shortStory": "把街角的一點俏皮，收藏成冬日的回憶。",
+  "backStory": "示範故事：霓虹把夜色染成粉紅，亮黃色的身影停在階梯上。",
+  "storyIsSample": true,
+  "layout": "minimal-photo"
+}

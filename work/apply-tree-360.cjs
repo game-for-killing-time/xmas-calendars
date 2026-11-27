@@ -1,0 +1,22 @@
+const fs=require('fs');const p='work/tree-scene.js';let s=fs.readFileSync(p,'utf8');
+s=s.replace('aria-pressed="false">旋轉','aria-pressed="true">平移');
+s=s.replace('拖曳細看 · 滾輪或雙指縮放 · 點卡口開卡','拖曳 360° 環繞 · 雙指縮放 · 選日子直達');
+s=s.replace('controls.minAzimuthAngle=-.8;controls.maxAzimuthAngle=.8;','controls.minAzimuthAngle=-Infinity;controls.maxAzimuthAngle=Infinity;');
+s=s.replace('controls.mouseButtons.LEFT=THREE.MOUSE.PAN;controls.touches.ONE=THREE.TOUCH.PAN;','controls.mouseButtons.LEFT=THREE.MOUSE.ROTATE;controls.touches.ONE=THREE.TOUCH.ROTATE;');
+s=s.replace('rotating=false','rotating=true');
+const start=s.indexOf(' const offset=row.n>1?'),end=s.indexOf(' const w=row.w',start);
+s=s.slice(0,start)+` const level=rows.indexOf(row),offset=row.n>1?(i%2?-.10:.10):0,y=row.y+offset;
+ const angle=day===25||day===1?0:(i/row.n*Math.PI*2+level*.72);
+ const r=Math.max(...Array.from({length:25},(_,k)=>surfaceRadius(y-.05+k*(row.h+.1)/24)))*1.10;
+ const group=new THREE.Group();group.position.set(Math.sin(angle)*(r+.05),y,Math.cos(angle)*(r+.05));group.rotation.y=angle;group.userData.day=day;tree.add(group);
+`+s.slice(end);
+s=s.replace('doors.set(day,{group,face,height:h});','doors.set(day,{group,face,height:h,angle,radius:r+.05});');
+const nstart=s.indexOf('function near('),nend=s.indexOf('function overview()',nstart);
+s=s.slice(0,nstart)+`function near(d=Number(select.value)){const entry=doors.get(d);if(!entry)return;const y=entry.group.position.y+entry.height*.52;const distance=entry.radius+(d===25?7:4.5);const target=new THREE.Vector3(0,y,0);moveTo(new THREE.Vector3(Math.sin(entry.angle)*distance,y+.15,Math.cos(entry.angle)*distance),target);full=false;tools.querySelector('[data-tree="view"]').textContent='全景';}
+`+s.slice(nend);
+s=s.replace("rotating?'拖曳平移':'旋轉'","rotating?'平移':'旋轉'");
+s=s.replace('return ray.intersectObjects(targets)[0]?.object;',`const first=ray.intersectObjects(tree.children,true)[0]?.object;if(!first)return;let item=first;while(item&&item!==tree){if(item.userData.day)return item;item=item.parent;}`);
+s=s.replace('controls.target.z,0,5.5','controls.target.z,-5.5,5.5');
+s=s.replace('camera.position.lerpVectors(tween.from,tween.to,s);controls.target.lerpVectors(tween.old,tween.target,s);',`const a=new THREE.Spherical().setFromVector3(tween.from.clone().sub(tween.old)),b=new THREE.Spherical().setFromVector3(tween.to.clone().sub(tween.target));let delta=b.theta-a.theta;delta=Math.atan2(Math.sin(delta),Math.cos(delta));controls.target.lerpVectors(tween.old,tween.target,s);camera.position.setFromSpherical(new THREE.Spherical(THREE.MathUtils.lerp(a.radius,b.radius,s),THREE.MathUtils.lerp(a.phi,b.phi,s),a.theta+delta*s)).add(controls.target);`);
+fs.writeFileSync(p,s);
+let build=fs.readFileSync('work/integrate-house.cjs','utf8').replaceAll('crown-a2','crown-360-v1');fs.writeFileSync('work/integrate-house.cjs',build);

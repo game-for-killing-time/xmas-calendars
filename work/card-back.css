@@ -1,0 +1,18 @@
+/* Shared mascot card back. Date remains live text for every day and reveal clone. */
+.card-lock{display:none;position:absolute;inset:0;border-radius:16px;background:rgba(3,7,16,.66);color:#e4d7b7;align-items:center;justify-content:center;transform:translateZ(8px);pointer-events:none;}
+.card-lock svg{width:32px;height:40px;filter:drop-shadow(0 3px 5px #000b);}
+.card.date-locked{cursor:not-allowed;}
+.card.date-locked .card-lock{display:flex;}
+#gallery .card.date-ready .card-back{animation:available-card-glow 2.4s ease-in-out infinite;}
+@keyframes available-card-glow{0%,100%{box-shadow:0 20px 35px #000a,0 0 10px #ffd47b55;}50%{box-shadow:0 20px 35px #000a,0 0 26px #ffd47bbb,inset 0 0 12px #ffe9af44;}}
+@media(prefers-reduced-motion:reduce){#gallery .card.date-ready .card-back{animation:none;box-shadow:0 20px 35px #000a,0 0 16px #ffd47b88;}}
+/* Keep both card faces free of footer labels, including first-open clones. */
+.card-face.card-front .card-caption{display:none;}
+.card-front:not(.photo-front) .art{margin:8px;border-radius:8px;}
+#gallery .card .card-face{box-shadow:0 8px 12px #000b,0 24px 32px #0009,12px 10px 20px #0007;}
+#gallery .card.is-front .card-face{box-shadow:0 12px 18px #000c,0 32px 46px #000b,16px 12px 24px #0008;}
+.card-face.card-back{border:0;background:#681020 url("assets/cards/2026/card-back-mascots-v2.png") center/100% 100% no-repeat;}
+.card-back .card-back-inner{inset:0;border:0;border-radius:inherit;background:none;display:block;container-type:inline-size;}
+.card-back-inner .crest{display:none;}
+.card-back-inner .day-big{position:absolute;left:8%;right:8%;top:14%;height:auto;display:block;text-align:center;font-family:"Times New Roman",Times,serif;font-variant-numeric:lining-nums tabular-nums;font-size:40cqw;font-weight:700;line-height:1.15;letter-spacing:-.055em;padding-right:.055em;color:#ffe4a0;background:linear-gradient(120deg,#b77b29 5%,#fff1b2 27%,#eac775 45%,#fff3be 62%,#c48a38 85%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 1px 0 #9d5826);}
+.card-back-inner .day-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}

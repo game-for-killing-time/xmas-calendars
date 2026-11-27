@@ -1,0 +1,10 @@
+const fs=require('fs');let s=fs.readFileSync('work/tree-scene.js','utf8');
+s=s.replace("const needleGeo=new THREE.ConeGeometry(.16,.65,5);for(let n=0;n<72;n++){", "const needleGeo=new THREE.ConeGeometry(.07,.24,7);for(let n=0;n<72;n++){");
+s=s.replace("surfaceRadius(row.y+.15),z=Math.sqrt(Math.max(.1,r*r-x*x))", "surfaceRadius(row.y-.04)*1.055,z=Math.sqrt(Math.max(.1,r*r-Math.pow(Math.max(0,Math.abs(x)-row.w*.6),2)))");
+s=s.replace("face.position.set(0,.08,.115);", "face.receiveShadow=false;face.position.set(0,.08,.115);");
+s=s.replace("renderer.toneMappingExposure=1.35", "renderer.toneMappingExposure=1.05");
+s=s.replace("new THREE.DirectionalLight(0xffe8b7,5)", "new THREE.DirectionalLight(0xffe8b7,3.2)");
+s=s.replace("const green=mat",`const needles=document.createElement('canvas');needles.width=512;needles.height=512;const nc=needles.getContext('2d');nc.fillStyle='#718674';nc.fillRect(0,0,512,512);let seed=31;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};for(let k=0;k<7000;k++){let x=random()*512,y=random()*512;nc.strokeStyle=k%2?'#a5b4a1':'#415847';nc.lineWidth=.7;nc.beginPath();nc.moveTo(x,y);nc.lineTo(x+(random()-.5)*12,y+5+random()*12);nc.stroke()}const bump=new THREE.CanvasTexture(needles);bump.wrapS=bump.wrapT=THREE.RepeatWrapping;bump.repeat.set(4,2);
+const green=mat`);
+s=s.replace("b.position.y=y+h/2;", "b.position.y=y+h/2;b.material.bumpMap=bump;b.material.bumpScale=.055;");
+fs.writeFileSync('work/tree-scene.js',s);

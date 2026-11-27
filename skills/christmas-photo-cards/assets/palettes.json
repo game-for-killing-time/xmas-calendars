@@ -1,0 +1,44 @@
+{
+  "electric": {
+    "name": "電光黃",
+    "base": "#F6D447",
+    "light": "#FFF4BF",
+    "dark": "#6D4B13",
+    "foil": "#FFECA2"
+  },
+  "fire": {
+    "name": "烈焰紅",
+    "base": "#DA593E",
+    "light": "#FFE0B9",
+    "dark": "#712B29",
+    "foil": "#FFA771"
+  },
+  "water": {
+    "name": "流水藍",
+    "base": "#458CC5",
+    "light": "#DCEFF7",
+    "dark": "#183C69",
+    "foil": "#99EEFF"
+  },
+  "grass": {
+    "name": "森林綠",
+    "base": "#66A454",
+    "light": "#E7EDC5",
+    "dark": "#284B32",
+    "foil": "#C2F893"
+  },
+  "psychic": {
+    "name": "超能紫",
+    "base": "#9E71B5",
+    "light": "#EEDDF4",
+    "dark": "#48305F",
+    "foil": "#F4A8EF"
+  },
+  "darkness": {
+    "name": "闇夜灰",
+    "base": "#42616C",
+    "light": "#D4E1E0",
+    "dark": "#162C35",
+    "foil": "#8BE3DD"
+  }
+}
