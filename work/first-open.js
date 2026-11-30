@@ -32,7 +32,7 @@ function revealFirstOpen(index, { replay = false, hold = false } = {}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'reveal-dialog';
   if (hold) dialog.classList.add('reveal-inspect');
-  if (day.d === 25) dialog.classList.add('photo-reveal');
+  if (hasPhotoCard(day.d)) dialog.classList.add('photo-reveal');
   dialog.setAttribute('aria-label', `荷荷珍藏卡：12月${day.d}日`);
   dialog.innerHTML = '<div class="reveal-scene"><div class="reveal-rays"></div><div class="reveal-halo"></div><div class="reveal-ring"></div><div class="reveal-flare"></div><div class="reveal-card"></div><div class="reveal-particles"></div><div class="reveal-copy"><p>✦ 特別收藏 ✦</p><h2></h2><time></time></div></div><button class="reveal-skip" type="button">返回卡列</button>';
   dialog.querySelector('.reveal-copy p').textContent = '✦ 荷荷珍藏卡 ✦';
@@ -85,7 +85,7 @@ function revealFirstOpen(index, { replay = false, hold = false } = {}) {
   };
   const headingObserver=new ResizeObserver(placeHeading);headingObserver.observe(displayCard);placeHeading();
   dialog.addEventListener('close',()=>headingObserver.disconnect(),{once:true});
-  if(day.d!==25) setupIllustrationTilt(dialog);
+  if(!hasPhotoCard(day.d)) setupIllustrationTilt(dialog);
   gateRevealInteraction(dialog);
   if (!hold) timer = setTimeout(finish, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1400 : 6400);
 }

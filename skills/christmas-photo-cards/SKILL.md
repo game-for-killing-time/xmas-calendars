@@ -22,3 +22,6 @@ A/B/C 現在只代表材質強度與種類，不代表遊戲卡版式。舊 appr
 ## 網頁實作時
 先讀現有程式。此專案由 `work/integrate-house.cjs` 讀取 `index-new.html` 和 `work/photo-viewer.js/css` 等生成 `index.html` 與預覽；只改生成結果會在下次重建遺失。
 保留小屋、橫向滑動、已開卡狀態、故事、原圖放大、卡名與攝影師編輯。文字使用 textContent，不將使用者文字直接插入 HTML。卡面金屬邊與表面反光要分開，不用強烈外光替代閃膜。游標／觸控變化控制傾斜與多層反光，支援 reduced-motion。
+
+## 最新確認：Classic 字款模板
+製作字款與邊框時，優先遵循 [Classic 兩款模板](references/classic-templates.md)。使用者已確認加入淡珠白幼邊及聖誕文字，取代上述無字無邊限制；底部書法款與右上細字款各自獨立，不合併。

@@ -23,3 +23,14 @@
 /* Translucent viewer keeps the original calendar visible behind the photo. */
 .photo-reveal::backdrop{background:rgba(3,6,15,.48);backdrop-filter:blur(2px)}
 
+
+/* Photo faces contain only the photograph and foil. */
+.photo-front .photo-card-heading,.photo-front .card-caption{display:none}
+
+/* Thin white edge requested for the photo viewing cards. */
+.photo-front::after,.photo-reveal .photo-front::after{
+ content:"";display:block;position:absolute;inset:0;
+ border:1px solid rgba(255,255,255,.9);border-radius:inherit;
+ box-sizing:border-box;background:none;box-shadow:none;
+ opacity:1;transform:none;z-index:6;pointer-events:none;
+}

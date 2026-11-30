@@ -1,0 +1,21 @@
+@font-face{font-family:ChristmasScript;src:url("assets/vendor/great-vibes/GreatVibes-Regular.ttf") format("truetype");font-display:swap}
+.photo-front::after,.photo-reveal .photo-front::after{border-color:rgba(245,242,233,.3)}
+.classic-photo{container-type:inline-size}
+.classic-design{position:absolute;inset:0;z-index:7;pointer-events:none;color:#eee9db;text-shadow:0 1px 3px #0006}
+.classic-greeting{position:absolute;bottom:4.5%;left:5%;right:5%;font-family:ChristmasScript,cursive;font-size:12cqw;line-height:1.05;text-align:center;font-weight:400;white-space:nowrap}
+.classic-subtitle{position:absolute;bottom:2%;left:4%;right:4%;font-family:Georgia,'Times New Roman',serif;font-size:2.5cqw;letter-spacing:.28em;text-align:center;white-space:nowrap}
+.classic-star{position:absolute;right:5%;top:3%;font:5cqw Georgia;color:#e9dec1}
+.classic-sprig{position:absolute;right:2%;bottom:5%;width:14%;color:#bcc3b1;opacity:.85}
+.landscape-photo .classic-greeting{left:65%;right:4%;bottom:18%;font-size:7cqw;text-align:left;white-space:normal}
+.landscape-photo .classic-greeting span{display:block}
+.landscape-photo .classic-subtitle{left:65%;right:3%;bottom:13%;font-size:1.25cqw;letter-spacing:.17em}
+.landscape-photo .classic-star{top:auto;bottom:40%;right:6%;font-size:3cqw}
+.landscape-photo .classic-sprig{width:10%;bottom:5%;right:3%}
+.card.landscape-card .card-inner{height:44.444%;top:27.778%}
+.photo-reveal.landscape-photo .reveal-card{aspect-ratio:3/2;width:min(86vw,780px,calc((100dvh - 280px)*1.35));max-width:none}
+.photo-reveal.landscape-photo .photo-front .art img{object-fit:contain}
+@media(max-width:480px){.photo-reveal.landscape-photo .reveal-card{width:88vw;max-width:calc((100dvh - 260px)*1.35)}}
+
+/* Dedicated landscape back, with a live date independent of the image. */
+.landscape-card .card-back,.landscape-photo .card-back{background-image:url("assets/cards/2026/card-back-landscape-v1.png");background-size:contain;background-position:center;background-color:#681020}
+.landscape-card .card-back-inner .day-big,.landscape-photo .card-back-inner .day-big{font-size:24cqw;line-height:1;left:9%;right:auto;width:34%;top:28%;font-weight:400}

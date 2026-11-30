@@ -1250,6 +1250,17 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
 /* Translucent viewer keeps the original calendar visible behind the photo. */
 .photo-reveal::backdrop{background:rgba(3,6,15,.48);backdrop-filter:blur(2px)}
 
+
+/* Photo faces contain only the photograph and foil. */
+.photo-front .photo-card-heading,.photo-front .card-caption{display:none}
+
+/* Thin white edge requested for the photo viewing cards. */
+.photo-front::after,.photo-reveal .photo-front::after{
+ content:"";display:block;position:absolute;inset:0;
+ border:1px solid rgba(255,255,255,.9);border-radius:inherit;
+ box-sizing:border-box;background:none;box-shadow:none;
+ opacity:1;transform:none;z-index:6;pointer-events:none;
+}
 #board.has-tree{padding:0;overflow:hidden;display:block}
 .has-tree>.house,.has-tree>.board-caption{display:none}
 .tree-stage{position:absolute;inset:135px 0 85px;touch-action:none}
@@ -1343,6 +1354,27 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
 .reveal-dialog.viewer-ready .reveal-card,.reveal-dialog.viewer-ready .reveal-card .card-inner,.reveal-dialog.viewer-ready .reveal-copy{animation:none;}
 .reveal-dialog.viewer-ready .reveal-card .card-inner{transform:rotateY(180deg);}
 @media(prefers-reduced-motion:reduce){.gold-orbits,.reveal-dialog .reveal-rays,.reveal-dialog .reveal-ring{display:none}.reveal-dialog .reveal-card{animation:none;transform:translateY(-24px)}.reveal-dialog .reveal-card .card-inner{animation:none;transform:rotateY(180deg)}.reveal-dialog .reveal-halo{animation:none;opacity:.2}.reveal-dialog .reveal-copy{animation:none;opacity:1}}
+@font-face{font-family:ChristmasScript;src:url("../assets/vendor/great-vibes/GreatVibes-Regular.ttf") format("truetype");font-display:swap}
+.photo-front::after,.photo-reveal .photo-front::after{border-color:rgba(245,242,233,.3)}
+.classic-photo{container-type:inline-size}
+.classic-design{position:absolute;inset:0;z-index:7;pointer-events:none;color:#eee9db;text-shadow:0 1px 3px #0006}
+.classic-greeting{position:absolute;bottom:4.5%;left:5%;right:5%;font-family:ChristmasScript,cursive;font-size:12cqw;line-height:1.05;text-align:center;font-weight:400;white-space:nowrap}
+.classic-subtitle{position:absolute;bottom:2%;left:4%;right:4%;font-family:Georgia,'Times New Roman',serif;font-size:2.5cqw;letter-spacing:.28em;text-align:center;white-space:nowrap}
+.classic-star{position:absolute;right:5%;top:3%;font:5cqw Georgia;color:#e9dec1}
+.classic-sprig{position:absolute;right:2%;bottom:5%;width:14%;color:#bcc3b1;opacity:.85}
+.landscape-photo .classic-greeting{left:65%;right:4%;bottom:18%;font-size:7cqw;text-align:left;white-space:normal}
+.landscape-photo .classic-greeting span{display:block}
+.landscape-photo .classic-subtitle{left:65%;right:3%;bottom:13%;font-size:1.25cqw;letter-spacing:.17em}
+.landscape-photo .classic-star{top:auto;bottom:40%;right:6%;font-size:3cqw}
+.landscape-photo .classic-sprig{width:10%;bottom:5%;right:3%}
+.card.landscape-card .card-inner{height:44.444%;top:27.778%}
+.photo-reveal.landscape-photo .reveal-card{aspect-ratio:3/2;width:min(86vw,780px,calc((100dvh - 280px)*1.35));max-width:none}
+.photo-reveal.landscape-photo .photo-front .art img{object-fit:contain}
+@media(max-width:480px){.photo-reveal.landscape-photo .reveal-card{width:88vw;max-width:calc((100dvh - 260px)*1.35)}}
+
+/* Dedicated landscape back, with a live date independent of the image. */
+.landscape-card .card-back,.landscape-photo .card-back{background-image:url("../assets/cards/2026/card-back-landscape-v1.png");background-size:contain;background-position:center;background-color:#681020}
+.landscape-card .card-back-inner .day-big,.landscape-photo .card-back-inner .day-big{font-size:24cqw;line-height:1;left:9%;right:auto;width:34%;top:28%;font-weight:400}
 </style>
 </head>
 <body>
@@ -1427,10 +1459,34 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
 
   <script>
 
-function setupPhotoViewer(dialog) {
+function syncPhotoOrientation(front) {
+ const img=front.querySelector('img');if(!img)return;
+ const update=()=>{
+  if(!img.naturalWidth || !img.naturalHeight)return;
+  const landscape=img.naturalWidth>img.naturalHeight;
+  front.classList.toggle('landscape-photo',landscape);
+  front.closest('.card')?.classList.toggle('landscape-card',landscape);
+  front.closest('.reveal-dialog')?.classList.toggle('landscape-photo',landscape);
+ };
+ if(img.complete)update();
+ img.addEventListener('load',update);
+}
+function decorateClassicPhoto(front) {
+ syncPhotoOrientation(front);
+ const src=front.querySelector('img')?.getAttribute('src') || '';
+ const match=src.match(/\/(01|02)\.png$/);
+ if(!match || front.querySelector('.classic-design'))return;
+ front.classList.add('classic-photo');
+ const design=document.createElement('div');design.className='classic-design';
+ design.innerHTML='<span class="classic-star" aria-hidden="true">✧</span><div class="classic-greeting"><span>Merry</span> <span>Christmas</span></div><div class="classic-subtitle">A little Christmas magic</div><svg class="classic-sprig" viewBox="0 0 100 55" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".8"><path d="M4 49Q55 48 91 8M49 39L48 17M55 34L61 9M62 29L76 7M67 25L91 19M57 33L84 31M46 40L74 42M35 44L33 29"/></g><g fill="#aa6967"><circle cx="36" cy="38" r="2.5"/><circle cx="43" cy="32" r="2"/><circle cx="43" cy="42" r="2"/></g></svg>';
+ front.append(design);
+}
+function hasPhotoCard(day) { return (day >= 1 && day <= 5) || day === 25; }
+function setupPhotoViewer(dialog, day) {
  const stage=dialog.querySelector('.reveal-card'),inner=stage.querySelector('.card-inner');
- const metaKey='christmas-photo-card-25-meta';
- let meta={title:'霓虹下的小冒險',photographer:'攝影師的名字'};
+ syncPhotoOrientation(inner.querySelector('.photo-front'));
+ const metaKey='christmas-photo-card-'+day.d+'-meta';
+ let meta={title:day.d===25?'霓虹下的小冒險':`12月${day.d}日相片`,photographer:'攝影師的名字'};
  try{const saved=JSON.parse(localStorage.getItem(metaKey)||'null');if(saved){for(const k of ['title','photographer'])if(typeof saved[k]==='string'&&saved[k].trim())meta[k]=saved[k].slice(0,k==='title'?24:40)}}catch{}
  const front=inner.querySelector('.photo-front');
  front.querySelectorAll('.photo-card-heading,.photo-credit,.card__shine,.card__glare').forEach(el=>el.remove());
@@ -1441,10 +1497,11 @@ function setupPhotoViewer(dialog) {
  const sheen=document.createElement('div');sheen.className='card__shine';front.append(sheen);
  const story=document.createElement('article');story.className='story-face';story.hidden=true;
  story.innerHTML='<small>聖誕收藏 · 025 / 025</small><h3>霓虹下的小冒險</h3><div class="story-rule"></div><p>霓虹把夜色染成粉紅，亮黃色的身影停在階梯上。一個手勢、一點俏皮，讓平凡的街角也有了冒險的模樣。</p><p>把這一刻收進卡片，留給冬日裡想找回笑意的自己。</p><footer>示範故事 · 待填入你的真實回憶<br>2026 聖誕限定</footer>';
+ if(day.d!==25){story.querySelector('small').textContent='聖誕收藏 · '+String(day.d).padStart(3,'0')+' / 025';story.querySelectorAll('p').forEach(p=>p.remove());const p=document.createElement('p');p.textContent='待填入你的真實回憶。';story.querySelector('footer').before(p);}
  stage.append(story);
  const controls=document.createElement('div');controls.className='card-viewer-tools';
  controls.innerHTML='<button type="button" class="turn-story" aria-pressed="false">翻面看故事</button><button type="button" class="zoom-photo">放大原圖</button><button type="button" class="foil-switch" aria-pressed="true">閃膜：開</button><button type="button" class="edit-card">編輯文字</button>';
- dialog.append(controls);
+ // Keep legacy viewer actions detached from the public card interface.
  const flip=controls.querySelector('.turn-story'),zoom=controls.querySelector('.zoom-photo'),foil=controls.querySelector('.foil-switch');
  function settle(){dialog.classList.add('viewer-ready')}
  flip.onclick=()=>{settle();const back=story.hidden;story.hidden=!back;inner.style.visibility=back?'hidden':'';flip.textContent=back?'返回正面':'翻面看故事';flip.setAttribute('aria-pressed',String(back))};
@@ -1540,7 +1597,7 @@ function revealFirstOpen(index, { replay = false, hold = false } = {}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'reveal-dialog';
   if (hold) dialog.classList.add('reveal-inspect');
-  if (day.d === 25) dialog.classList.add('photo-reveal');
+  if (hasPhotoCard(day.d)) dialog.classList.add('photo-reveal');
   dialog.setAttribute('aria-label', `荷荷珍藏卡：12月${day.d}日`);
   dialog.innerHTML = '<div class="reveal-scene"><div class="reveal-rays"></div><div class="reveal-halo"></div><div class="reveal-ring"></div><div class="reveal-flare"></div><div class="reveal-card"></div><div class="reveal-particles"></div><div class="reveal-copy"><p>✦ 特別收藏 ✦</p><h2></h2><time></time></div></div><button class="reveal-skip" type="button">返回卡列</button>';
   dialog.querySelector('.reveal-copy p').textContent = '✦ 荷荷珍藏卡 ✦';
@@ -1569,9 +1626,8 @@ function revealFirstOpen(index, { replay = false, hold = false } = {}) {
     dialog.close();
     dialog.remove();
     revealActive = false;
-    syncOpenedUI(day.d,true);
-    const target=currentView==='board'?doorGrid.querySelector('[data-day="'+day.d+'"]'):card;
-    target.tabIndex=0;target.focus({preventScroll:true});
+    card.tabIndex = -1;
+    card.focus({preventScroll:true});
     document.dispatchEvent(new CustomEvent('calendar-opened',{detail:day.d}));
   }
   dialog.querySelector('button').onclick = finish;
@@ -1583,7 +1639,7 @@ function revealFirstOpen(index, { replay = false, hold = false } = {}) {
   collect.append(collectButton,collectStatus);dialog.append(collect);
   dialog.addEventListener('cancel', e => { e.preventDefault(); finish(); });
   dialog.showModal();
-  if(day.d===25)setupPhotoViewer(dialog);
+  if(hasPhotoCard(day.d))setupPhotoViewer(dialog,day);
   const heading=dialog.querySelector('.reveal-copy p');heading.classList.add('reveal-heading');
   dialog.querySelector('.reveal-scene').append(heading);
   const displayCard=dialog.querySelector('.reveal-card');
@@ -1595,7 +1651,7 @@ function revealFirstOpen(index, { replay = false, hold = false } = {}) {
   };
   const headingObserver=new ResizeObserver(placeHeading);headingObserver.observe(displayCard);placeHeading();
   dialog.addEventListener('close',()=>headingObserver.disconnect(),{once:true});
-  if(day.d!==25) setupIllustrationTilt(dialog);
+  if(!hasPhotoCard(day.d)) setupIllustrationTilt(dialog);
   gateRevealInteraction(dialog);
   if (!hold) timer = setTimeout(finish, matchMedia('(prefers-reduced-motion: reduce)').matches ? 1400 : 6400);
 }
@@ -2192,7 +2248,7 @@ function buildBoard() {
     if (opened.has(day.d)) slot.classList.add("open");
     slot.innerHTML = `
       <div class="door-window">
-        <div class="door-art">${day.d === 25 ? '<img src="../assets/cards/2026/25.png" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}</div>
+        <div class="door-art">${hasPhotoCard(day.d) ? '<img src="../assets/cards/2026/'+String(day.d).padStart(2,'0')+'.png" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}</div>
       </div>
       <div class="door" aria-hidden="true">
         <div class="door-face"><span class="door-num">${day.d}</span></div>
@@ -2218,7 +2274,7 @@ function showPeek(dayNum) {
   const day = dayByNumber(dayNum);
   peekCard.className = "peek-card " + (day.rarity === "common" ? "" : day.rarity);
   peekCard.innerHTML = `
-    <div class="peek-art">${day.d === 25 ? '<img src="../assets/cards/2026/25.png" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}<div class="holo"></div></div>
+    <div class="peek-art">${hasPhotoCard(day.d) ? '<img src="../assets/cards/2026/'+String(day.d).padStart(2,'0')+'.png" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}<div class="holo"></div></div>
     <div class="peek-caption">
       <div class="name">${day.title}</div>
       <div class="sub">DAY ${pad(day.d)}  ·  12月${day.d}日</div>
@@ -2270,8 +2326,8 @@ function build() {
             <div class="day-label">DECEMBER</div>
           </div>
         </div>
-        <div class="card-face card-front ${day.d===25?"photo-front":""}">
-          <div class="art">${day.d === 25 ? '<img src="../assets/cards/2026/25.png" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}<div class="holo"></div></div>
+        <div class="card-face card-front ${hasPhotoCard(day.d)?"photo-front":""}">
+          <div class="art">${hasPhotoCard(day.d) ? '<img src="../assets/cards/2026/'+String(day.d).padStart(2,'0')+'.png" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}<div class="holo"></div></div>
           <div class="card-caption">
             <div class="name">${day.title}</div>
             <div class="sub">DAY ${pad(day.d)}  ·  12月${day.d}日</div>
@@ -2600,6 +2656,7 @@ setInterval(()=>{setCountdown();refreshAvailability();},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){setCountdown();refreshAvailability();}});
 new ResizeObserver(positionCountdown).observe(stage);
 build();
+document.querySelectorAll('.photo-front').forEach(decorateClassicPhoto);
 refreshAvailability();
 const params = new URLSearchParams(location.search);
 const previewBoard = params.has("board") || params.get("view") === "board";

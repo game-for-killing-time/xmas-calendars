@@ -1,7 +1,31 @@
-function setupPhotoViewer(dialog) {
+function syncPhotoOrientation(front) {
+ const img=front.querySelector('img');if(!img)return;
+ const update=()=>{
+  if(!img.naturalWidth || !img.naturalHeight)return;
+  const landscape=img.naturalWidth>img.naturalHeight;
+  front.classList.toggle('landscape-photo',landscape);
+  front.closest('.card')?.classList.toggle('landscape-card',landscape);
+  front.closest('.reveal-dialog')?.classList.toggle('landscape-photo',landscape);
+ };
+ if(img.complete)update();
+ img.addEventListener('load',update);
+}
+function decorateClassicPhoto(front) {
+ syncPhotoOrientation(front);
+ const src=front.querySelector('img')?.getAttribute('src') || '';
+ const match=src.match(/\/(01|02)\.png$/);
+ if(!match || front.querySelector('.classic-design'))return;
+ front.classList.add('classic-photo');
+ const design=document.createElement('div');design.className='classic-design';
+ design.innerHTML='<span class="classic-star" aria-hidden="true">✧</span><div class="classic-greeting"><span>Merry</span> <span>Christmas</span></div><div class="classic-subtitle">A little Christmas magic</div><svg class="classic-sprig" viewBox="0 0 100 55" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".8"><path d="M4 49Q55 48 91 8M49 39L48 17M55 34L61 9M62 29L76 7M67 25L91 19M57 33L84 31M46 40L74 42M35 44L33 29"/></g><g fill="#aa6967"><circle cx="36" cy="38" r="2.5"/><circle cx="43" cy="32" r="2"/><circle cx="43" cy="42" r="2"/></g></svg>';
+ front.append(design);
+}
+function hasPhotoCard(day) { return (day >= 1 && day <= 5) || day === 25; }
+function setupPhotoViewer(dialog, day) {
  const stage=dialog.querySelector('.reveal-card'),inner=stage.querySelector('.card-inner');
- const metaKey='christmas-photo-card-25-meta';
- let meta={title:'霓虹下的小冒險',photographer:'攝影師的名字'};
+ syncPhotoOrientation(inner.querySelector('.photo-front'));
+ const metaKey='christmas-photo-card-'+day.d+'-meta';
+ let meta={title:day.d===25?'霓虹下的小冒險':`12月${day.d}日相片`,photographer:'攝影師的名字'};
  try{const saved=JSON.parse(localStorage.getItem(metaKey)||'null');if(saved){for(const k of ['title','photographer'])if(typeof saved[k]==='string'&&saved[k].trim())meta[k]=saved[k].slice(0,k==='title'?24:40)}}catch{}
  const front=inner.querySelector('.photo-front');
  front.querySelectorAll('.photo-card-heading,.photo-credit,.card__shine,.card__glare').forEach(el=>el.remove());
@@ -12,10 +36,11 @@ function setupPhotoViewer(dialog) {
  const sheen=document.createElement('div');sheen.className='card__shine';front.append(sheen);
  const story=document.createElement('article');story.className='story-face';story.hidden=true;
  story.innerHTML='<small>聖誕收藏 · 025 / 025</small><h3>霓虹下的小冒險</h3><div class="story-rule"></div><p>霓虹把夜色染成粉紅，亮黃色的身影停在階梯上。一個手勢、一點俏皮，讓平凡的街角也有了冒險的模樣。</p><p>把這一刻收進卡片，留給冬日裡想找回笑意的自己。</p><footer>示範故事 · 待填入你的真實回憶<br>2026 聖誕限定</footer>';
+ if(day.d!==25){story.querySelector('small').textContent='聖誕收藏 · '+String(day.d).padStart(3,'0')+' / 025';story.querySelectorAll('p').forEach(p=>p.remove());const p=document.createElement('p');p.textContent='待填入你的真實回憶。';story.querySelector('footer').before(p);}
  stage.append(story);
  const controls=document.createElement('div');controls.className='card-viewer-tools';
  controls.innerHTML='<button type="button" class="turn-story" aria-pressed="false">翻面看故事</button><button type="button" class="zoom-photo">放大原圖</button><button type="button" class="foil-switch" aria-pressed="true">閃膜：開</button><button type="button" class="edit-card">編輯文字</button>';
- dialog.append(controls);
+ // Keep legacy viewer actions detached from the public card interface.
  const flip=controls.querySelector('.turn-story'),zoom=controls.querySelector('.zoom-photo'),foil=controls.querySelector('.foil-switch');
  function settle(){dialog.classList.add('viewer-ready')}
  flip.onclick=()=>{settle();const back=story.hidden;story.hidden=!back;inner.style.visibility=back?'hidden':'';flip.textContent=back?'返回正面':'翻面看故事';flip.setAttribute('aria-pressed',String(back))};
