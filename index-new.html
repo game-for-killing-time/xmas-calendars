@@ -867,8 +867,6 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
 .view-switch svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
 .card-back-check{top:12px;right:166px;}
 #resetCardBacks{background:transparent;border-color:transparent;color:#dbc795;}
-#devUnlockCards{position:fixed;left:16px;top:16px;z-index:31;padding:7px 12px;border:1px solid #b79a5966;border-radius:18px;background:#171b25;color:#ead49b;font:12px inherit;cursor:pointer;pointer-events:auto;}
-@media(max-width:520px){#devUnlockCards{top:62px;left:12px;font-size:11px;padding:5px 10px;}}
 #gallery .day-meta{padding-top:92px;min-height:172px;}
 #dayTitle{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:10px;font-size:16px;font-weight:400;letter-spacing:.06em;text-indent:0;color:#e8d5a9;}
 #dayTitle > span:first-child{justify-self:end;}
@@ -929,7 +927,6 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
   </section>
 
   <section id="gallery">
-    <button type="button" id="devUnlockCards" hidden>解鎖全部卡</button>
     <div class="day-meta">
       <p class="day-kicker" id="dayKicker">第 01 日</p>
       <h2 id="dayTitle">12月1日</h2>
@@ -1514,6 +1511,7 @@ function syncOpenedUI(dayNum, isOpen) {
 }
 
 function setOpened(dayNum, isOpen) {
+  if (isOpen && !isDayUnlocked(dayNum)) return;
   if (isOpen) opened.add(dayNum);
   else opened.delete(dayNum);
   persistOpened();
@@ -1718,9 +1716,9 @@ function updateMeta() {
   tag.className = "rarity-tag " + (day.rarity === "common" ? "" : day.rarity);
 }
 
-let devUnlockAll = false;
+
 function isDayUnlocked(day, now = Date.now()) {
-  return devUnlockAll || now >= Date.parse(`2026-12-${String(day).padStart(2,'0')}T00:00:00+08:00`);
+  return now >= Date.parse(`2026-12-${String(day).padStart(2,'0')}T00:00:00+08:00`);
 }
 let availabilityStamp = '';
 function refreshAvailability() {
@@ -1879,7 +1877,7 @@ function setCountdown() {
   const values = [Math.floor(remaining / 86400), Math.floor(remaining % 86400 / 3600), Math.floor(remaining % 3600 / 60), remaining % 60];
   const title = document.getElementById('dayTitle');
   if (isDayUnlocked(day)) {
-    title.textContent = devUnlockAll ? '測試模式 · 已解鎖' : '已解鎖';
+    title.textContent = '已解鎖';
     return;
   }
   if (!title.querySelector('[data-countdown]')) {
@@ -1912,15 +1910,6 @@ const headerSpacing=new ResizeObserver(()=>{
 });
 headerSpacing.observe(calendarHeader);
 
-const devUnlockButton=document.getElementById('devUnlockCards');
-document.body.append(devUnlockButton);
-devUnlockButton.hidden=!(location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname));
-devUnlockButton.addEventListener('click',()=>{
- devUnlockAll=!devUnlockAll;
- devUnlockButton.textContent=devUnlockAll?'恢復日期限制':'解鎖全部卡';
- devUnlockButton.setAttribute('aria-pressed',String(devUnlockAll));
- availabilityStamp='';refreshAvailability();setCountdown();
-});
 document.getElementById('resetCardBacks')?.addEventListener('click',()=>{
  if(typeof revealActive!=='undefined'&&revealActive)return;
  const suffix=new URLSearchParams(location.search).has('qa')?'-qa':'';

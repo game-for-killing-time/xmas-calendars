@@ -16,13 +16,14 @@ function saveCardToLibrary(day) {
     return true;
   } catch { return false; }
 }
-function revealFirstOpen(index, { replay = false, hold = false } = {}) {
+function revealFirstOpen(index, { replay = false, hold = false, fromLibrary = false } = {}) {
   const card = document.querySelectorAll('.card')[index];
   const day = DAYS[index];
   if (day && typeof isDayUnlocked === 'function' && !isDayUnlocked(day.d)) return;
   if (!card || !day || revealActive || (opened.has(day.d) && !replay)) return;
   const alreadyOpened = opened.has(day.d);
   const librarySaved = saveCardToLibrary(day.d);
+  document.dispatchEvent(new CustomEvent('card-collected',{detail:day.d}));
   if (!alreadyOpened) {
     opened.add(day.d);
     try { localStorage.setItem(PREVIEW_KEY, JSON.stringify([...opened])); }
@@ -67,7 +68,7 @@ function revealFirstOpen(index, { replay = false, hold = false } = {}) {
   }
   dialog.querySelector('button').onclick = finish;
   const collect=document.createElement('div');collect.className='reveal-collect';collect.inert=true;
-  const collectButton=document.createElement('button');collectButton.type='button';collectButton.textContent='收藏此卡到卡庫';
+  const collectButton=document.createElement('button');collectButton.type='button';collectButton.textContent=librarySaved?'已加入卡庫 · 繼續看卡':'重試儲存到卡庫';
   const collectStatus=document.createElement('small');collectStatus.setAttribute('role','status');
   collectStatus.textContent=librarySaved?'':'未能儲存收藏，請按按鈕重試';
   collectButton.onclick=()=>{const saved=saveCardToLibrary(day.d);if(saved){finish();return;}collectStatus.textContent='儲存失敗，請允許瀏覽器儲存資料後重試';};

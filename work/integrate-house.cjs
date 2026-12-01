@@ -9,7 +9,10 @@ reveal=reveal.replace("card.tabIndex = -1;\n    card.focus({preventScroll:true})
     const target=currentView==='board'?doorGrid.querySelector('[data-day="'+day.d+'"]'):card;
     target.tabIndex=0;target.focus({preventScroll:true});`);
 reveal=reveal.replace('  dialog.showModal();','  dialog.showModal();\n  if(hasPhotoCard(day.d))setupPhotoViewer(dialog,day);');
-s=s.replace('const DAYS = [',fs.readFileSync('work/photo-viewer.js','utf8')+'\n'+reveal+'\nconst DAYS = [');
+const photoDays=fs.readdirSync('assets/cards/2026').filter(name=>/^(0[1-9]|1[0-9]|2[0-5])\.png$/.test(name)).map(name=>Number(name.slice(0,2))).sort((a,b)=>a-b);
+const photoVersions=Object.fromEntries(photoDays.map(day=>[day,require('crypto').createHash('sha256').update(fs.readFileSync('assets/cards/2026/'+String(day).padStart(2,'0')+'.png')).digest('hex').slice(0,12)]));
+const photoViewer=fs.readFileSync('work/photo-viewer.js','utf8').replace('const PHOTO_CARD_DAYS = [];',`const PHOTO_CARD_DAYS = ${JSON.stringify(photoDays)};`);
+s=s.replace('const DAYS = [',photoViewer+'\n'+reveal+'\nconst DAYS = [');
 s=s.replace('let opened = new Set(JSON.parse(localStorage.getItem("xmas-cal-2026-opened") || "[]"));','let opened = loadPreviewOpened();');
 s=s.replace('localStorage.setItem("xmas-cal-2026-opened",','localStorage.setItem(PREVIEW_KEY,');
 s=s.replace(/function onDoorClick\(dayNum\) \{[\s\S]*?\n\}/,`function onDoorClick(dayNum) {
@@ -37,6 +40,8 @@ s=s.replaceAll('outputs/christmas-photo.png','assets/cards/2026/25.png');
 // Connect the available numbered photographs in every calendar/card surface.
 s=s.replaceAll("day.d === 25 ? '<img src=\"assets/cards/2026/25.png\"", "hasPhotoCard(day.d) ? '<img src=\"assets/cards/2026/'+String(day.d).padStart(2,'0')+'.png\"");
 s=s.replaceAll('day.d===25?"photo-front":""','hasPhotoCard(day.d)?"photo-front":""');
+s=s.replaceAll("String(day.d).padStart(2,'0')+'.png\"", "String(day.d).padStart(2,'0')+'.png?v='+PHOTO_CARD_VERSIONS[day.d]+'\"");
+s=s.replace('const PHOTO_CARD_DAYS =',`const PHOTO_CARD_VERSIONS = ${JSON.stringify(photoVersions)};\nconst PHOTO_CARD_DAYS =`);
 
 s=s.replace('</style>',css+fs.readFileSync('work/photo-viewer.css','utf8')+'\n.photo-front .card-caption .name{font-size:14px}.photo-front .card-caption:after{display:none}\n</style>');
 s=require('./sequential-chalet.cjs')(s);
@@ -57,6 +62,8 @@ s=s.replace('</style>',fs.readFileSync('work/grand-reveal.css','utf8')+fs.readFi
 s=s.replace('build();', "build();\ndocument.querySelectorAll('.photo-front').forEach(decorateClassicPhoto);");
 s=s.replace('</body>','<script type="module" src="work/tree-scene.js?v=dev-unlock-v9"></script></body>');
 s=s.replace('makeSnow();',"window.addEventListener('tree-open-day',e=>{if(Number.isInteger(e.detail)&&e.detail>=1&&e.detail<=25)onDoorClick(e.detail);});\nmakeSnow();");
+s=s.replace('</style>',fs.readFileSync('work/card-library.css','utf8')+'</style>');
+s=s.replace('</body>','<script>'+fs.readFileSync('work/card-library.js','utf8')+'</script></body>');
 new Function(s.match(/<script>([\s\S]*?)<\/script>/)[1]);
 if(!fs.existsSync('work/index-before-house.html'))fs.copyFileSync('index.html','work/index-before-house.html');
 fs.writeFileSync('index.html',s);

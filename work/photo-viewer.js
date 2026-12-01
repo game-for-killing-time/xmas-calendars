@@ -12,15 +12,15 @@ function syncPhotoOrientation(front) {
 }
 function decorateClassicPhoto(front) {
  syncPhotoOrientation(front);
- const src=front.querySelector('img')?.getAttribute('src') || '';
- const match=src.match(/\/(01|02)\.png$/);
- if(!match || front.querySelector('.classic-design'))return;
+ // Every photo uses the approved lettering; orientation selects its layout in CSS.
+ if(!front.querySelector('img') || front.querySelector('.classic-design'))return;
  front.classList.add('classic-photo');
  const design=document.createElement('div');design.className='classic-design';
  design.innerHTML='<span class="classic-star" aria-hidden="true">✧</span><div class="classic-greeting"><span>Merry</span> <span>Christmas</span></div><div class="classic-subtitle">A little Christmas magic</div><svg class="classic-sprig" viewBox="0 0 100 55" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".8"><path d="M4 49Q55 48 91 8M49 39L48 17M55 34L61 9M62 29L76 7M67 25L91 19M57 33L84 31M46 40L74 42M35 44L33 29"/></g><g fill="#aa6967"><circle cx="36" cy="38" r="2.5"/><circle cx="43" cy="32" r="2"/><circle cx="43" cy="42" r="2"/></g></svg>';
  front.append(design);
 }
-function hasPhotoCard(day) { return (day >= 1 && day <= 5) || day === 25; }
+const PHOTO_CARD_DAYS = []; // Populated from numbered image files by integrate-house.cjs.
+function hasPhotoCard(day) { return PHOTO_CARD_DAYS.includes(day); }
 function setupPhotoViewer(dialog, day) {
  const stage=dialog.querySelector('.reveal-card'),inner=stage.querySelector('.card-inner');
  syncPhotoOrientation(inner.querySelector('.photo-front'));

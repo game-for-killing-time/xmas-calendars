@@ -867,8 +867,6 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
 .view-switch svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
 .card-back-check{top:12px;right:166px;}
 #resetCardBacks{background:transparent;border-color:transparent;color:#dbc795;}
-#devUnlockCards{position:fixed;left:16px;top:16px;z-index:31;padding:7px 12px;border:1px solid #b79a5966;border-radius:18px;background:#171b25;color:#ead49b;font:12px inherit;cursor:pointer;pointer-events:auto;}
-@media(max-width:520px){#devUnlockCards{top:62px;left:12px;font-size:11px;padding:5px 10px;}}
 #gallery .day-meta{padding-top:92px;min-height:172px;}
 #dayTitle{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:10px;font-size:16px;font-weight:400;letter-spacing:.06em;text-indent:0;color:#e8d5a9;}
 #dayTitle > span:first-child{justify-self:end;}
@@ -1375,6 +1373,29 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
 /* Dedicated landscape back, with a live date independent of the image. */
 .landscape-card .card-back,.landscape-photo .card-back{background-image:url("assets/cards/2026/card-back-landscape-v1.png");background-size:contain;background-position:center;background-color:#681020}
 .landscape-card .card-back-inner .day-big,.landscape-photo .card-back-inner .day-big{font-size:24cqw;line-height:1;left:9%;right:auto;width:34%;top:28%;font-weight:400}
+.library-entry{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:40;border:1px solid #a38b59;background:#111622ed;color:#f3dfab;border-radius:24px;padding:12px 26px;font:14px Georgia,serif;cursor:pointer;white-space:nowrap}
+body.opened .library-entry{display:block}
+.library-panel{position:fixed;inset:0;margin:0;box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:none;padding:40px clamp(20px,3vw,52px);border:0;border-radius:0;background:radial-gradient(ellipse at 35% 0%,#131d2d 0%,#080e19 55%,#060b14 100%);color:#f3e5c7;overflow:auto}
+.library-panel::backdrop{background:#060b14}
+.library-panel header{position:static;inset:auto;width:auto;padding:0;margin:0;transform:none;z-index:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.library-heading{display:flex;align-items:baseline;gap:20px;min-width:0}
+.library-panel header h2{position:static;margin:0;font:600 clamp(24px,3vw,40px) 'Noto Serif TC',Georgia,serif;letter-spacing:.04em;white-space:nowrap}
+.library-panel .library-count{position:static;margin:0;font:20px Georgia,'Noto Serif TC',serif;color:#e7d5a5;white-space:nowrap}
+.library-close{flex-shrink:0;background:transparent;border:1px solid #b79c65;border-radius:24px;color:#f3e5c7;padding:10px 22px;font:14px 'Noto Serif TC',serif;cursor:pointer}
+.library-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:26px 22px;margin-top:56px;align-items:start}
+.library-item{display:block;width:100%;padding:0;border:1px solid #9e895c88;border-radius:6px;overflow:hidden;background:#080d16;color:#eedcaa;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.library-item:hover{border-color:#d6bc7c;box-shadow:0 0 12px #d6bc7c25}
+.library-thumb{display:flex;aspect-ratio:2/3;align-items:center;justify-content:center;width:100%;margin:0;overflow:hidden}
+.library-thumb img,.library-thumb svg{display:block;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+.library-item:focus-visible,.library-close:focus-visible,.library-entry:focus-visible{outline:2px solid #ffe5a0;outline-offset:4px}
+.library-empty{text-align:center;padding:64px 12px;color:#c7b992}
+@media(max-width:1100px){.library-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:20px 16px}}
+@media(max-width:760px){.library-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 14px}}
+@media(max-width:480px){.library-panel{padding:24px 18px}.library-heading{gap:12px}.library-panel .library-count{font-size:15px}.library-close{padding:8px 12px;font-size:12px}.library-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px;margin-top:32px}}
+@media(prefers-reduced-motion:reduce){.library-item{transition:none}}
+
+/* The calendar's decorative header disables pointer events; the library header is interactive. */
+.library-panel header,.library-panel .library-close{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -1418,7 +1439,6 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
   </section>
 
   <section id="gallery">
-    <button type="button" id="devUnlockCards" hidden>解鎖全部卡</button>
     <div class="day-meta">
       <p class="day-kicker" id="dayKicker">第 01 日</p>
       <h2 id="dayTitle">12月1日</h2>
@@ -1473,15 +1493,16 @@ function syncPhotoOrientation(front) {
 }
 function decorateClassicPhoto(front) {
  syncPhotoOrientation(front);
- const src=front.querySelector('img')?.getAttribute('src') || '';
- const match=src.match(/\/(01|02)\.png$/);
- if(!match || front.querySelector('.classic-design'))return;
+ // Every photo uses the approved lettering; orientation selects its layout in CSS.
+ if(!front.querySelector('img') || front.querySelector('.classic-design'))return;
  front.classList.add('classic-photo');
  const design=document.createElement('div');design.className='classic-design';
  design.innerHTML='<span class="classic-star" aria-hidden="true">✧</span><div class="classic-greeting"><span>Merry</span> <span>Christmas</span></div><div class="classic-subtitle">A little Christmas magic</div><svg class="classic-sprig" viewBox="0 0 100 55" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".8"><path d="M4 49Q55 48 91 8M49 39L48 17M55 34L61 9M62 29L76 7M67 25L91 19M57 33L84 31M46 40L74 42M35 44L33 29"/></g><g fill="#aa6967"><circle cx="36" cy="38" r="2.5"/><circle cx="43" cy="32" r="2"/><circle cx="43" cy="42" r="2"/></g></svg>';
  front.append(design);
 }
-function hasPhotoCard(day) { return (day >= 1 && day <= 5) || day === 25; }
+const PHOTO_CARD_VERSIONS = {"1":"f3759c27e7b0","2":"e24438af958f","3":"545b029b6ada","4":"b51baf962e23","5":"20764a3a29b5","6":"961700f654ff","7":"728a13ee65bc","8":"51989b529eaf","9":"c5aa8c0980f3","21":"d08e1f6d9a6e"};
+const PHOTO_CARD_DAYS = [1,2,3,4,5,6,7,8,9,21]; // Populated from numbered image files by integrate-house.cjs.
+function hasPhotoCard(day) { return PHOTO_CARD_DAYS.includes(day); }
 function setupPhotoViewer(dialog, day) {
  const stage=dialog.querySelector('.reveal-card'),inner=stage.querySelector('.card-inner');
  syncPhotoOrientation(inner.querySelector('.photo-front'));
@@ -1581,13 +1602,14 @@ function saveCardToLibrary(day) {
     return true;
   } catch { return false; }
 }
-function revealFirstOpen(index, { replay = false, hold = false } = {}) {
+function revealFirstOpen(index, { replay = false, hold = false, fromLibrary = false } = {}) {
   const card = document.querySelectorAll('.card')[index];
   const day = DAYS[index];
   if (day && typeof isDayUnlocked === 'function' && !isDayUnlocked(day.d)) return;
   if (!card || !day || revealActive || (opened.has(day.d) && !replay)) return;
   const alreadyOpened = opened.has(day.d);
   const librarySaved = saveCardToLibrary(day.d);
+  document.dispatchEvent(new CustomEvent('card-collected',{detail:day.d}));
   if (!alreadyOpened) {
     opened.add(day.d);
     try { localStorage.setItem(PREVIEW_KEY, JSON.stringify([...opened])); }
@@ -1632,7 +1654,7 @@ function revealFirstOpen(index, { replay = false, hold = false } = {}) {
   }
   dialog.querySelector('button').onclick = finish;
   const collect=document.createElement('div');collect.className='reveal-collect';collect.inert=true;
-  const collectButton=document.createElement('button');collectButton.type='button';collectButton.textContent='收藏此卡到卡庫';
+  const collectButton=document.createElement('button');collectButton.type='button';collectButton.textContent=librarySaved?'已加入卡庫 · 繼續看卡':'重試儲存到卡庫';
   const collectStatus=document.createElement('small');collectStatus.setAttribute('role','status');
   collectStatus.textContent=librarySaved?'':'未能儲存收藏，請按按鈕重試';
   collectButton.onclick=()=>{const saved=saveCardToLibrary(day.d);if(saved){finish();return;}collectStatus.textContent='儲存失敗，請允許瀏覽器儲存資料後重試';};
@@ -2223,6 +2245,7 @@ function syncOpenedUI(dayNum, isOpen) {
 }
 
 function setOpened(dayNum, isOpen) {
+  if (isOpen && !isDayUnlocked(dayNum)) return;
   if (isOpen) opened.add(dayNum);
   else return;
   persistOpened();
@@ -2248,7 +2271,7 @@ function buildBoard() {
     if (opened.has(day.d)) slot.classList.add("open");
     slot.innerHTML = `
       <div class="door-window">
-        <div class="door-art">${hasPhotoCard(day.d) ? '<img src="assets/cards/2026/'+String(day.d).padStart(2,'0')+'.png" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}</div>
+        <div class="door-art">${hasPhotoCard(day.d) ? '<img src="assets/cards/2026/'+String(day.d).padStart(2,'0')+'.png?v='+PHOTO_CARD_VERSIONS[day.d]+'" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}</div>
       </div>
       <div class="door" aria-hidden="true">
         <div class="door-face"><span class="door-num">${day.d}</span></div>
@@ -2274,7 +2297,7 @@ function showPeek(dayNum) {
   const day = dayByNumber(dayNum);
   peekCard.className = "peek-card " + (day.rarity === "common" ? "" : day.rarity);
   peekCard.innerHTML = `
-    <div class="peek-art">${hasPhotoCard(day.d) ? '<img src="assets/cards/2026/'+String(day.d).padStart(2,'0')+'.png" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}<div class="holo"></div></div>
+    <div class="peek-art">${hasPhotoCard(day.d) ? '<img src="assets/cards/2026/'+String(day.d).padStart(2,'0')+'.png?v='+PHOTO_CARD_VERSIONS[day.d]+'" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}<div class="holo"></div></div>
     <div class="peek-caption">
       <div class="name">${day.title}</div>
       <div class="sub">DAY ${pad(day.d)}  ·  12月${day.d}日</div>
@@ -2327,7 +2350,7 @@ function build() {
           </div>
         </div>
         <div class="card-face card-front ${hasPhotoCard(day.d)?"photo-front":""}">
-          <div class="art">${hasPhotoCard(day.d) ? '<img src="assets/cards/2026/'+String(day.d).padStart(2,'0')+'.png" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}<div class="holo"></div></div>
+          <div class="art">${hasPhotoCard(day.d) ? '<img src="assets/cards/2026/'+String(day.d).padStart(2,'0')+'.png?v='+PHOTO_CARD_VERSIONS[day.d]+'" alt="聖誕限定相片" draggable="false">' : ARTS[day.motif]()}<div class="holo"></div></div>
           <div class="card-caption">
             <div class="name">${day.title}</div>
             <div class="sub">DAY ${pad(day.d)}  ·  12月${day.d}日</div>
@@ -2415,9 +2438,9 @@ function updateMeta() {
   tag.className = "rarity-tag " + (day.rarity === "common" ? "" : day.rarity);
 }
 
-let devUnlockAll = false;
+
 function isDayUnlocked(day, now = Date.now()) {
-  return devUnlockAll || now >= Date.parse(`2026-12-${String(day).padStart(2,'0')}T00:00:00+08:00`);
+  return now >= Date.parse(`2026-12-${String(day).padStart(2,'0')}T00:00:00+08:00`);
 }
 let availabilityStamp = '';
 function refreshAvailability() {
@@ -2577,7 +2600,7 @@ function setCountdown() {
   const values = [Math.floor(remaining / 86400), Math.floor(remaining % 86400 / 3600), Math.floor(remaining % 3600 / 60), remaining % 60];
   const title = document.getElementById('dayTitle');
   if (isDayUnlocked(day)) {
-    title.textContent = devUnlockAll ? '測試模式 · 已解鎖' : '已解鎖';
+    title.textContent = '已解鎖';
     return;
   }
   if (!title.querySelector('[data-countdown]')) {
@@ -2610,15 +2633,6 @@ const headerSpacing=new ResizeObserver(()=>{
 });
 headerSpacing.observe(calendarHeader);
 
-const devUnlockButton=document.getElementById('devUnlockCards');
-document.body.append(devUnlockButton);
-devUnlockButton.hidden=!(location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname));
-devUnlockButton.addEventListener('click',()=>{
- devUnlockAll=!devUnlockAll;
- devUnlockButton.textContent=devUnlockAll?'恢復日期限制':'解鎖全部卡';
- devUnlockButton.setAttribute('aria-pressed',String(devUnlockAll));
- availabilityStamp='';refreshAvailability();setCountdown();
-});
 document.getElementById('resetCardBacks')?.addEventListener('click',()=>{
  if(typeof revealActive!=='undefined'&&revealActive)return;
  const suffix=new URLSearchParams(location.search).has('qa')?'-qa':'';
@@ -2699,5 +2713,25 @@ if (previewBoard || previewGallery) {
   }
 }
   </script>
-<script type="module" src="work/tree-scene.js?v=dev-unlock-v9"></script></body>
+<script type="module" src="work/tree-scene.js?v=dev-unlock-v9"></script><script>(() => {
+ const key='xmas-cal-2026-library'+(new URLSearchParams(location.search).has('qa')?'-qa':'');
+ const memory=new Set();
+ function read(){try{const data=JSON.parse(localStorage.getItem(key)||'[]');return new Set([...(Array.isArray(data)?data:[]),...memory].filter(d=>Number.isInteger(d)&&d>=1&&d<=25));}catch{return new Set(memory)}}
+ // Carry forward genuine opened-card records from this browser.
+ for(const day of opened){memory.add(day);saveCardToLibrary(day)}
+ const entry=document.createElement('button');entry.className='library-entry';entry.type='button';entry.textContent='我的卡庫';document.body.append(entry);
+ const panel=document.createElement('dialog');panel.className='library-panel';panel.setAttribute('aria-label','我的卡庫');
+ panel.innerHTML='<header><div class="library-heading"><h2>我的卡庫</h2><span class="library-count"></span></div><button type="button" class="library-close">返回日曆</button></header><div class="library-grid"></div><p class="library-empty">還未有收藏。打開今天的卡，便會自動加入這裡。</p>';
+ document.body.append(panel);
+ function render(){const days=[...read()].sort((a,b)=>a-b);entry.textContent='我的卡庫';panel.querySelector('.library-count').textContent=days.length+' 張';panel.querySelector('.library-empty').hidden=days.length>0;const grid=panel.querySelector('.library-grid');grid.replaceChildren();
+ for(const day of days){const index=DAYS.findIndex(d=>d.d===day);if(index<0)continue;const source=document.querySelectorAll('#carousel .card')[index] || document.querySelectorAll('.card')[index];if(!source)continue;
+ const item=document.createElement('button');item.type='button';item.className='library-item';item.setAttribute('aria-label',`查看12月${day}日收藏卡`);
+ const thumb=document.createElement('span');thumb.className='library-thumb';const art=source.querySelector('.art img,.art svg');if(art){const copy=art.cloneNode(true);thumb.append(copy)}
+ item.append(thumb);
+ item.onclick=()=>{if(revealActive)return;panel.close();revealFirstOpen(index,{replay:true,hold:true,fromLibrary:true});const viewer=document.querySelector('.reveal-dialog');if(viewer){viewer.querySelector('.reveal-skip').textContent='關閉 · 返回卡庫';viewer.addEventListener('close',()=>{queueMicrotask(()=>{render();panel.showModal();panel.querySelector(`[aria-label="查看12月${day}日收藏卡"]`)?.focus()})},{once:true})}else panel.showModal()};grid.append(item);
+ }}
+ entry.onclick=()=>{render();panel.showModal()};panel.querySelector('.library-close').onclick=()=>panel.close();panel.addEventListener('close',()=>entry.focus());
+ document.addEventListener('card-collected',e=>{memory.add(e.detail);render()});window.addEventListener('storage',e=>{if(e.key===key)render()});render();
+})();
+</script></body>
 </html>
