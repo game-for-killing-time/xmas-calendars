@@ -884,9 +884,37 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
 .carousel.snap .card{transition:transform .65s cubic-bezier(.22,1,.36,1),opacity .5s ease;}
 @media(max-width:520px){body > header{padding:0;}body > header .view-switch{right:12px;} .card-back-check{right:156px;}#gallery .day-meta{padding-top:82px;min-height:155px;}#dayTitle{font-size:14px;}#dayTitle strong{font-size:42px;}}
 @media(prefers-reduced-motion:reduce){.carousel.snap .card{transition:none;}}
+.coin-balance{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:40;display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 14px 5px 7px;border:1px solid #b79a5966;border-radius:24px;background:#111622ed;color:#ffe0a2;box-shadow:0 3px 12px #0003;pointer-events:none;}
+.coin-balance svg{width:30px;height:30px;flex:none;filter:drop-shadow(0 2px 2px #0005);}
+.coin-balance-value{font:600 20px/1 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+.coin-balance-unit{font-size:12px;color:#d9c491;}
+
+#intro{padding:80px 20px 36px;gap:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#40302033,transparent 60%);}
+#intro .pack-wrap{width:min(240px,52vw,calc((100dvh - 280px)*.684));height:auto;aspect-ratio:13/19;flex-shrink:0;}
+.welcome-copy{text-align:center;color:#f3dfab;}
+.welcome-copy h2{margin:0;font:500 clamp(22px,4vw,30px)/1.5 'Noto Serif TC',serif;letter-spacing:.12em;}
+.welcome-copy p{margin:8px 0 0;font-size:15px;letter-spacing:.18em;color:#ceba91;}
+#intro .hint{margin:0;font-size:12px;}
+.first-visit .pack-wrap{animation:welcome-drop 3s cubic-bezier(.22,.65,.3,1) both;}
+.first-visit .welcome-copy,.first-visit .hint{animation:welcome-copy-in 1.2s 1.8s both;}
+#intro .pack-face{background:#681020 url("assets/cards/2026/card-back-mascots-v2.png") center/100% 100% no-repeat;border:0;border-radius:8px;box-shadow:0 18px 40px #0006;}
+#intro .pack-face::before,#intro .pack-face > *{display:none;}
+.returning-visit .pack-wrap{display:none;}
+.welcome-loading{display:none;width:120px;height:2px;margin:22px auto 0;background:#d4b46a33;overflow:hidden;}
+.returning-visit .welcome-loading{display:block;}
+.welcome-loading::after{content:'';display:block;width:100%;height:100%;background:#f5d58c;transform-origin:left;animation:welcome-progress 1.5s ease-out both;}
+@keyframes welcome-drop{from{transform:translateY(-100vh) rotate(-12deg);opacity:0;}to{transform:translateY(0) rotate(0);opacity:1;}}
+@keyframes welcome-copy-in{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+@keyframes welcome-float{0%{opacity:0;transform:translateY(18px) scale(.94);}45%{opacity:1;}100%{opacity:1;transform:translateY(-6px) scale(1);}}
+@keyframes welcome-progress{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+@media(prefers-reduced-motion:reduce){#intro .pack-wrap,#intro .welcome-copy,#intro .hint,#intro .pack.opening,.welcome-loading::after{animation:none;}#intro{transition:none;}}
 </style>
 </head>
 <body>
+  <div class="coin-balance" role="status" aria-label="金幣餘額：100 幣">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="coinGold" x2="0.8" y2="1"><stop stop-color="#fff0a6"/><stop offset=".5" stop-color="#efbd49"/><stop offset="1" stop-color="#ad731b"/></linearGradient></defs><circle cx="16" cy="17" r="14" fill="#82551c"/><circle cx="16" cy="15" r="13.5" fill="url(#coinGold)" stroke="#ffe5a0"/><circle cx="16" cy="15" r="10" fill="none" stroke="#a77628" stroke-width="1"/><path d="m16 8 2 4.5 5 .5-3.7 3.4 1.1 4.9-4.4-2.5-4.4 2.5 1.1-4.9L9 13l5-.5z" fill="#fff0b0" stroke="#b48029" stroke-width=".7"/></svg>
+    <span class="coin-balance-value" aria-hidden="true">100</span><span class="coin-balance-unit" aria-hidden="true">幣</span>
+  </div>
   <div class="glow"></div>
   <div id="snow"></div>
   <div class="vignette"></div>
@@ -923,7 +951,8 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
         </div>
       </div>
     </div>
-    <p class="hint">點擊或橫向滑動開封</p>
+    <div class="welcome-copy"><h2>收集25張卡牌</h2><p>一齊倒數賀聖誕</p><span class="welcome-loading" aria-hidden="true"></span></div>
+    <p class="hint">點擊卡牌，開始收藏</p>
   </section>
 
   <section id="gallery">
@@ -1833,7 +1862,7 @@ window.addEventListener("resize", () => {
 });
 
 function openPack() {
-  if (pack.classList.contains("opening")) return;
+  if (pack.classList.contains("opening") || intro.classList.contains('gone')) return;
   pack.classList.add("opening");
   document.body.classList.add("opened");
   setTimeout(() => {
@@ -1985,6 +2014,39 @@ if (previewBoard || previewGallery) {
     const d = dayByNumber(day);
     boardCaption.innerHTML = `<strong>第 ${pad(d.d)} 日</strong>  ·  ${d.title}`;
     if (params.has("peek")) showPeek(day);
+  }
+}
+// Local-only animation preview; collection progress and visit records stay intact.
+if(location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+  const replayIntro=document.createElement('button');
+  replayIntro.type='button';replayIntro.textContent='重播首次入場';
+  replayIntro.style.cssText='position:fixed;left:12px;top:70px;z-index:45;padding:8px 12px;border:1px solid #b79a5966;border-radius:18px;background:#111622ed;color:#ead49b;font-size:12px;cursor:pointer';
+  replayIntro.onclick=()=>{
+    // A separate preview load avoids pending automatic-entry timers.
+    const url=new URL(location.href);
+    for(const key of ['board','gallery','view','fresh','open','flip','peek'])url.searchParams.delete(key);
+    url.searchParams.set('introPreview','1');location.href=url.href;
+  };
+  document.body.append(replayIntro);
+}
+// Remember visits separately from collection progress and date locks.
+if (!previewBoard && !previewGallery) {
+  const visitKey='xmas-cal-2026-visited';
+  let returning=false;
+  const previewIntro=params.get('introPreview')==='1' && (location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname));
+  try{if(!previewIntro){returning=localStorage.getItem(visitKey)==='yes';localStorage.setItem(visitKey,'yes');}}catch{}
+  if(previewIntro){const url=new URL(location.href);url.searchParams.delete('introPreview');history.replaceState(null,'',url);}
+  intro.classList.add(returning?'returning-visit':'first-visit');
+  if(returning){
+    intro.querySelector('.welcome-copy h2').textContent='載入你的卡牌';
+    intro.querySelector('.welcome-copy p').textContent='讓聖誕回憶，再次亮起';
+    intro.querySelector('.hint').hidden=true;
+    packWrap.removeAttribute('role');packWrap.removeAttribute('tabindex');
+    currentView='gallery';
+    const available=DAYS.filter(day=>isDayUnlocked(day.d));
+    current=available.length?DAYS.indexOf(available[available.length-1]):0;
+    applyRot(-current*THETA,false);updateMeta();
+    setTimeout(openPack,matchMedia('(prefers-reduced-motion: reduce)').matches?350:1500);
   }
 }
   </script>

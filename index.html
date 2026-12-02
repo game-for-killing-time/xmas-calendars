@@ -884,6 +884,30 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
 .carousel.snap .card{transition:transform .65s cubic-bezier(.22,1,.36,1),opacity .5s ease;}
 @media(max-width:520px){body > header{padding:0;}body > header .view-switch{right:12px;} .card-back-check{right:156px;}#gallery .day-meta{padding-top:82px;min-height:155px;}#dayTitle{font-size:14px;}#dayTitle strong{font-size:42px;}}
 @media(prefers-reduced-motion:reduce){.carousel.snap .card{transition:none;}}
+.coin-balance{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:40;display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 14px 5px 7px;border:1px solid #b79a5966;border-radius:24px;background:#111622ed;color:#ffe0a2;box-shadow:0 3px 12px #0003;pointer-events:none;}
+.coin-balance svg{width:30px;height:30px;flex:none;filter:drop-shadow(0 2px 2px #0005);}
+.coin-balance-value{font:600 20px/1 Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+.coin-balance-unit{font-size:12px;color:#d9c491;}
+
+#intro{padding:80px 20px 36px;gap:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#40302033,transparent 60%);}
+#intro .pack-wrap{width:min(240px,52vw,calc((100dvh - 280px)*.684));height:auto;aspect-ratio:13/19;flex-shrink:0;}
+.welcome-copy{text-align:center;color:#f3dfab;}
+.welcome-copy h2{margin:0;font:500 clamp(22px,4vw,30px)/1.5 'Noto Serif TC',serif;letter-spacing:.12em;}
+.welcome-copy p{margin:8px 0 0;font-size:15px;letter-spacing:.18em;color:#ceba91;}
+#intro .hint{margin:0;font-size:12px;}
+.first-visit .pack-wrap{animation:welcome-drop 3s cubic-bezier(.22,.65,.3,1) both;}
+.first-visit .welcome-copy,.first-visit .hint{animation:welcome-copy-in 1.2s 1.8s both;}
+#intro .pack-face{background:#681020 url("assets/cards/2026/card-back-mascots-v2.png") center/100% 100% no-repeat;border:0;border-radius:8px;box-shadow:0 18px 40px #0006;}
+#intro .pack-face::before,#intro .pack-face > *{display:none;}
+.returning-visit .pack-wrap{display:none;}
+.welcome-loading{display:none;width:120px;height:2px;margin:22px auto 0;background:#d4b46a33;overflow:hidden;}
+.returning-visit .welcome-loading{display:block;}
+.welcome-loading::after{content:'';display:block;width:100%;height:100%;background:#f5d58c;transform-origin:left;animation:welcome-progress 1.5s ease-out both;}
+@keyframes welcome-drop{from{transform:translateY(-100vh) rotate(-12deg);opacity:0;}to{transform:translateY(0) rotate(0);opacity:1;}}
+@keyframes welcome-copy-in{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+@keyframes welcome-float{0%{opacity:0;transform:translateY(18px) scale(.94);}45%{opacity:1;}100%{opacity:1;transform:translateY(-6px) scale(1);}}
+@keyframes welcome-progress{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+@media(prefers-reduced-motion:reduce){#intro .pack-wrap,#intro .welcome-copy,#intro .hint,#intro .pack.opening,.welcome-loading::after{animation:none;}#intro{transition:none;}}
 .reveal-dialog{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;border:0;padding:0;background:transparent;color:#fff0c9;overflow:hidden}
 .reveal-dialog::backdrop{background:rgba(3,6,15,.93);backdrop-filter:blur(9px)}
 .reveal-scene{position:absolute;inset:0;display:grid;place-items:center;isolation:isolate;perspective:1400px}
@@ -1375,9 +1399,9 @@ body > header .view-switch button{display:inline-flex;align-items:center;justify
 .landscape-card .card-back-inner .day-big,.landscape-photo .card-back-inner .day-big{font-size:24cqw;line-height:1;left:9%;right:auto;width:34%;top:28%;font-weight:400}
 .library-entry{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:40;border:1px solid #a38b59;background:#111622ed;color:#f3dfab;border-radius:24px;padding:12px 26px;font:14px Georgia,serif;cursor:pointer;white-space:nowrap}
 body.opened .library-entry{display:block}
-.library-panel{position:fixed;inset:0;margin:0;box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:none;padding:40px clamp(20px,3vw,52px);border:0;border-radius:0;background:radial-gradient(ellipse at 35% 0%,#131d2d 0%,#080e19 55%,#060b14 100%);color:#f3e5c7;overflow:auto}
+.library-panel{position:fixed;inset:0;margin:0;box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:none;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));border:0;border-radius:0;background:radial-gradient(ellipse at 35% 0%,#131d2d 0%,#080e19 55%,#060b14 100%);color:#f3e5c7;overflow:auto}
 .library-panel::backdrop{background:#060b14}
-.library-panel header{position:static;inset:auto;width:auto;padding:0;margin:0;transform:none;z-index:auto;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.library-panel header{position:static;inset:auto;width:auto;padding:0;margin:0;transform:none;z-index:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:50px}
 .library-heading{display:flex;align-items:baseline;gap:20px;min-width:0}
 .library-panel header h2{position:static;margin:0;font:600 clamp(24px,3vw,40px) 'Noto Serif TC',Georgia,serif;letter-spacing:.04em;white-space:nowrap}
 .library-panel .library-count{position:static;margin:0;font:20px Georgia,'Noto Serif TC',serif;color:#e7d5a5;white-space:nowrap}
@@ -1391,14 +1415,34 @@ body.opened .library-entry{display:block}
 .library-empty{text-align:center;padding:64px 12px;color:#c7b992}
 @media(max-width:1100px){.library-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:20px 16px}}
 @media(max-width:760px){.library-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px 14px}}
-@media(max-width:480px){.library-panel{padding:24px 18px}.library-heading{gap:12px}.library-panel .library-count{font-size:15px}.library-close{padding:8px 12px;font-size:12px}.library-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px;margin-top:32px}}
+@media(max-width:480px){.library-panel{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 24px max(12px,env(safe-area-inset-left))}.library-heading{gap:12px}.library-panel .library-count{font-size:15px}.library-close{padding:8px 12px;font-size:12px}.library-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px;margin-top:32px}}
 @media(prefers-reduced-motion:reduce){.library-item{transition:none}}
 
 /* The calendar's decorative header disables pointer events; the library header is interactive. */
 .library-panel header,.library-panel .library-close{pointer-events:auto}
+
+/* Compact collection cards preserve each photograph's natural orientation. */
+.library-panel header h2{font-size:22px;}
+.library-panel .library-count{font-size:15px;}
+.library-heading{gap:14px;}
+.library-close{display:inline-flex;align-items:center;gap:8px;min-height:44px;}
+.library-close svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.library-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:38px 30px;align-items:center;margin-top:44px;}
+.library-item{position:relative;width:96px;max-width:100%;justify-self:center;border-radius:4px;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;}
+.library-item.library-landscape{width:120px;}
+.library-item::after{content:"";position:absolute;inset:-50%;pointer-events:none;background:linear-gradient(115deg,transparent 36%,#d1e7ff22 43%,#fff8dd99 50%,#f3d6ff33 57%,transparent 64%);transform:translateX(-100%);opacity:0;}
+.library-item:focus-visible{transform:scale(1.045);}
+@media(hover:hover) and (pointer:fine){.library-item:hover{transform:scale(1.045);box-shadow:0 5px 16px #0006;}.library-item:hover::after{animation:library-shimmer .8s ease-out;}}
+@keyframes library-shimmer{0%{transform:translateX(-100%);opacity:0;}20%{opacity:.8;}80%{opacity:.6;}100%{transform:translateX(100%);opacity:0;}}
+@media(max-width:480px){.library-panel header h2{font-size:20px;}.library-grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:28px 20px;margin-top:32px;}.library-item{width:76px;}.library-item.library-landscape{width:100px;}}
+@media(prefers-reduced-motion:reduce){.library-item{transition:none;}.library-item:hover,.library-item:focus-visible{transform:none;}.library-item:hover::after{animation:none;}}
 </style>
 </head>
 <body>
+  <div class="coin-balance" role="status" aria-label="金幣餘額：100 幣">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="coinGold" x2="0.8" y2="1"><stop stop-color="#fff0a6"/><stop offset=".5" stop-color="#efbd49"/><stop offset="1" stop-color="#ad731b"/></linearGradient></defs><circle cx="16" cy="17" r="14" fill="#82551c"/><circle cx="16" cy="15" r="13.5" fill="url(#coinGold)" stroke="#ffe5a0"/><circle cx="16" cy="15" r="10" fill="none" stroke="#a77628" stroke-width="1"/><path d="m16 8 2 4.5 5 .5-3.7 3.4 1.1 4.9-4.4-2.5-4.4 2.5 1.1-4.9L9 13l5-.5z" fill="#fff0b0" stroke="#b48029" stroke-width=".7"/></svg>
+    <span class="coin-balance-value" aria-hidden="true">100</span><span class="coin-balance-unit" aria-hidden="true">幣</span>
+  </div>
   <div class="glow"></div>
   <div id="snow"></div>
   <div class="vignette"></div>
@@ -1435,7 +1479,8 @@ body.opened .library-entry{display:block}
         </div>
       </div>
     </div>
-    <p class="hint">點擊或橫向滑動開封</p>
+    <div class="welcome-copy"><h2>收集25張卡牌</h2><p>一齊倒數賀聖誕</p><span class="welcome-loading" aria-hidden="true"></span></div>
+    <p class="hint">點擊卡牌，開始收藏</p>
   </section>
 
   <section id="gallery">
@@ -1500,8 +1545,8 @@ function decorateClassicPhoto(front) {
  design.innerHTML='<span class="classic-star" aria-hidden="true">✧</span><div class="classic-greeting"><span>Merry</span> <span>Christmas</span></div><div class="classic-subtitle">A little Christmas magic</div><svg class="classic-sprig" viewBox="0 0 100 55" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".8"><path d="M4 49Q55 48 91 8M49 39L48 17M55 34L61 9M62 29L76 7M67 25L91 19M57 33L84 31M46 40L74 42M35 44L33 29"/></g><g fill="#aa6967"><circle cx="36" cy="38" r="2.5"/><circle cx="43" cy="32" r="2"/><circle cx="43" cy="42" r="2"/></g></svg>';
  front.append(design);
 }
-const PHOTO_CARD_VERSIONS = {"1":"f3759c27e7b0","2":"e24438af958f","3":"545b029b6ada","4":"b51baf962e23","5":"20764a3a29b5","6":"961700f654ff","7":"728a13ee65bc","8":"51989b529eaf","9":"c5aa8c0980f3","21":"d08e1f6d9a6e"};
-const PHOTO_CARD_DAYS = [1,2,3,4,5,6,7,8,9,21]; // Populated from numbered image files by integrate-house.cjs.
+const PHOTO_CARD_VERSIONS = {"1":"b51baf962e23","2":"e24438af958f","3":"545b029b6ada","5":"20764a3a29b5","6":"961700f654ff","7":"728a13ee65bc","8":"51989b529eaf","9":"c5aa8c0980f3","10":"f3759c27e7b0","21":"d08e1f6d9a6e"};
+const PHOTO_CARD_DAYS = [1,2,3,5,6,7,8,9,10,21]; // Populated from numbered image files by integrate-house.cjs.
 function hasPhotoCard(day) { return PHOTO_CARD_DAYS.includes(day); }
 function setupPhotoViewer(dialog, day) {
  const stage=dialog.querySelector('.reveal-card'),inner=stage.querySelector('.card-inner');
@@ -2556,7 +2601,7 @@ window.addEventListener("resize", () => {
 });
 
 function openPack() {
-  if (pack.classList.contains("opening")) return;
+  if (pack.classList.contains("opening") || intro.classList.contains('gone')) return;
   pack.classList.add("opening");
   document.body.classList.add("opened");
   setTimeout(() => {
@@ -2712,6 +2757,39 @@ if (previewBoard || previewGallery) {
     if (params.has("peek")) showPeek(day);
   }
 }
+// Local-only animation preview; collection progress and visit records stay intact.
+if(location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+  const replayIntro=document.createElement('button');
+  replayIntro.type='button';replayIntro.textContent='重播首次入場';
+  replayIntro.style.cssText='position:fixed;left:12px;top:70px;z-index:45;padding:8px 12px;border:1px solid #b79a5966;border-radius:18px;background:#111622ed;color:#ead49b;font-size:12px;cursor:pointer';
+  replayIntro.onclick=()=>{
+    // A separate preview load avoids pending automatic-entry timers.
+    const url=new URL(location.href);
+    for(const key of ['board','gallery','view','fresh','open','flip','peek'])url.searchParams.delete(key);
+    url.searchParams.set('introPreview','1');location.href=url.href;
+  };
+  document.body.append(replayIntro);
+}
+// Remember visits separately from collection progress and date locks.
+if (!previewBoard && !previewGallery) {
+  const visitKey='xmas-cal-2026-visited';
+  let returning=false;
+  const previewIntro=params.get('introPreview')==='1' && (location.protocol==='file:' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname));
+  try{if(!previewIntro){returning=localStorage.getItem(visitKey)==='yes';localStorage.setItem(visitKey,'yes');}}catch{}
+  if(previewIntro){const url=new URL(location.href);url.searchParams.delete('introPreview');history.replaceState(null,'',url);}
+  intro.classList.add(returning?'returning-visit':'first-visit');
+  if(returning){
+    intro.querySelector('.welcome-copy h2').textContent='載入你的卡牌';
+    intro.querySelector('.welcome-copy p').textContent='讓聖誕回憶，再次亮起';
+    intro.querySelector('.hint').hidden=true;
+    packWrap.removeAttribute('role');packWrap.removeAttribute('tabindex');
+    currentView='gallery';
+    const available=DAYS.filter(day=>isDayUnlocked(day.d));
+    current=available.length?DAYS.indexOf(available[available.length-1]):0;
+    applyRot(-current*THETA,false);updateMeta();
+    setTimeout(openPack,matchMedia('(prefers-reduced-motion: reduce)').matches?350:1500);
+  }
+}
   </script>
 <script type="module" src="work/tree-scene.js?v=dev-unlock-v9"></script><script>(() => {
  const key='xmas-cal-2026-library'+(new URLSearchParams(location.search).has('qa')?'-qa':'');
@@ -2721,12 +2799,12 @@ if (previewBoard || previewGallery) {
  for(const day of opened){memory.add(day);saveCardToLibrary(day)}
  const entry=document.createElement('button');entry.className='library-entry';entry.type='button';entry.textContent='我的卡庫';document.body.append(entry);
  const panel=document.createElement('dialog');panel.className='library-panel';panel.setAttribute('aria-label','我的卡庫');
- panel.innerHTML='<header><div class="library-heading"><h2>我的卡庫</h2><span class="library-count"></span></div><button type="button" class="library-close">返回日曆</button></header><div class="library-grid"></div><p class="library-empty">還未有收藏。打開今天的卡，便會自動加入這裡。</p>';
+ panel.innerHTML='<header><div class="library-heading"><h2>我的卡庫</h2><span class="library-count"></span></div><button type="button" class="library-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>返回日曆</span></button></header><div class="library-grid"></div><p class="library-empty">還未有收藏。打開今天的卡，便會自動加入這裡。</p>';
  document.body.append(panel);
  function render(){const days=[...read()].sort((a,b)=>a-b);entry.textContent='我的卡庫';panel.querySelector('.library-count').textContent=days.length+' 張';panel.querySelector('.library-empty').hidden=days.length>0;const grid=panel.querySelector('.library-grid');grid.replaceChildren();
  for(const day of days){const index=DAYS.findIndex(d=>d.d===day);if(index<0)continue;const source=document.querySelectorAll('#carousel .card')[index] || document.querySelectorAll('.card')[index];if(!source)continue;
  const item=document.createElement('button');item.type='button';item.className='library-item';item.setAttribute('aria-label',`查看12月${day}日收藏卡`);
- const thumb=document.createElement('span');thumb.className='library-thumb';const art=source.querySelector('.art img,.art svg');if(art){const copy=art.cloneNode(true);thumb.append(copy)}
+ const thumb=document.createElement('span');thumb.className='library-thumb';const art=source.querySelector('.art img,.art svg');if(art){const copy=art.cloneNode(true);thumb.append(copy);if(copy.tagName==='IMG'){const size=()=>{if(!copy.naturalWidth||!copy.naturalHeight)return;item.classList.toggle('library-landscape',copy.naturalWidth>copy.naturalHeight);thumb.style.aspectRatio=copy.naturalWidth+'/'+copy.naturalHeight;};copy.addEventListener('load',size);if(copy.complete)size();}}
  item.append(thumb);
  item.onclick=()=>{if(revealActive)return;panel.close();revealFirstOpen(index,{replay:true,hold:true,fromLibrary:true});const viewer=document.querySelector('.reveal-dialog');if(viewer){viewer.querySelector('.reveal-skip').textContent='關閉 · 返回卡庫';viewer.addEventListener('close',()=>{queueMicrotask(()=>{render();panel.showModal();panel.querySelector(`[aria-label="查看12月${day}日收藏卡"]`)?.focus()})},{once:true})}else panel.showModal()};grid.append(item);
  }}
